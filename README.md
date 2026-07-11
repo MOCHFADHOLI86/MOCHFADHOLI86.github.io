@@ -1,58 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+**Sistem Peringatan Dini Banjir Berbasis IoT (EWS Banjir)**
+**Sistem Peringatan Dini Banjir (Early Warning System) berbasis Internet of Things (IoT) yang mengimplementasikan algoritma Decision Tree pada mikrokontroler (Edge Computing) dan menggunakan metode Threshold Ketinggian Air. Proyek ini dikembangkan dengan studi kasus di Desa Sitiarjo, Kabupaten Malang, untuk memberikan informasi peringatan dini secara real-time kepada masyarakat dan aparat desa dengan rata-rata latensi pengiriman data sebesar 1,44 detik.**
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Fitur Utama**
+Edge Intelligence Decision Tree: Pemrosesan logika klasifikasi status sungai (Aman, Waspada, Siaga, Bahaya) dilakukan secara lokal di dalam ESP32 tanpa harus menunggu respons dari server.
+Real-time Monitoring: Sinkronisasi data sensor secara instan menggunakan Firebase Realtime Database (RTDB).
+Dashboard Interaktif: Antarmuka web responsif yang menampilkan grafik fluktuasi air live dan status cuaca menggunakan Laravel dan Chart.js.
+Notifikasi Fisik Otomatis: Pemicu indikator LED dan sirine (Buzzer) secara mandiri di lokasi saat sistem mendeteksi status "BAHAYA".
+Ekspor Laporan Data: Fasilitas pengunduhan riwayat log data ke dalam format CSV, Excel, atau PDF untuk keperluan pelaporan mitigasi bencana.
 
-## About Laravel
+**Spesifikasi Teknologi**
+Hardware (Perangkat Keras)
+Mikrokontroler: NodeMCU ESP32 (WiFi Built-in).
+Sensor Utama: Modul Ultrasonik HC-SR04 (Maksimal jarak 300 cm).
+Sensor Pendukung: Sensor Hujan FC-37 / YL-83 & Sensor Suhu/Kelembapan DHT11.
+Aktuator: LED Indikator (Hijau, Kuning, Merah), Buzzer Aktif, dan LCD I2C.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Software (Perangkat Lunak)**
+Firmware: C++ / Arduino IDE.
+Database: Firebase Realtime Database (NoSQL JSON).
+Web Frontend/Backend: Laravel (PHP), Bootstrap 5, Chart.js.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Logika Klasifikasi (Decision Tree)**
+Sistem ini menggunakan aturan logika berikut untuk menentukan status peringatan:
+Status AMAN: Ketinggian Air < 100 cm.
+Status WASPADA: Ketinggian Air 100 cm - 200 cm DAN Tidak Hujan (Kelembapan < 80%).
+Status SIAGA: Ketinggian Air 100 cm - 200 cm DAN Hujan (Kelembapan ≥ 80%).
+Status BAHAYA: Ketinggian Air > 200 cm (Memicu Alarm).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Panduan Penggunaan & Instalasi**
+1. Persiapan Mikrokontroler (ESP32)
+Buka folder /firmware dan buka file berekstensi .ino menggunakan Arduino IDE.
+Pastikan Anda telah menginstal library Firebase_ESP_Client, DHT sensor library, dan LiquidCrystal_I2C.
+Ubah kredensial WiFi (SSID & Password) serta konfigurasi URL Firebase dan API Key pada file konfigurasi (secrets.h).
+Lakukan Upload kode ke board ESP32.
 
-## Learning Laravel
+**2. Menjalankan Web Dashboard Menggunakan Docker**
+Prasyarat: Pastikan Docker dan Docker Compose telah terinstal di sistem Anda.
+**Salin file konfigurasi dan sesuaikan kredensial Firebase Anda.**
+**a. Clone Repository:** 
+_git clone https://github.com/username-anda/ews-banjir-iot.git_
+_cd ews-banjir-iot_
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**b. Konfigurasi Environment:**
+_```bash_
+_cp .env.example .env_
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Buka file .env dan masukkan konfigurasi koneksi Firebase Realtime Database Anda.**
+**1. Build dan Jalankan Container Docker:**
+Jalankan perintah berikut untuk menginisialisasi image PHP, Nginx, dan dependencies Composer: _docker-compose up -d --build_
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**2. Inisialisasi Laravel:**
+Masuk ke dalam container aplikasi untuk mengatur key Laravel (hanya dilakukan sekali saat instalasi awal): d_ocker-compose exec app php artisan key:generate_
 
-## Agentic Development
+Buka browser dan akses dashboard melalui: http://localhost:8000
+Menghentikan Aplikasi: docker-compose down
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Struktur Repository
+/ews-banjir-iot
+├── /firmware           # Source code C++ (Arduino IDE) untuk ESP32
+├── /src                # Source code aplikasi Web Dashboard (Laravel)
+├── /public             # Assets publik (CSS, JS, Images)
+├── docker-compose.yml  # Konfigurasi multi-container Docker untuk web
+├── Dockerfile          # Instruksi build image PHP/Laravel
+├── .env.example        # Template environment variables
+└── README.md           # Dokumentasi proyek
 
-```bash
-composer require laravel/boost --dev
+Pengembang
+Nama: Moch. Fadholi
+NRP: 221111035
+Program Studi: Informatika, Fakultas Sains dan Teknologi
+Institusi: Universitas Bhinneka Nusantara
+Tahun: 2026
+Proyek ini dikembangkan sebagai bagian dari pemenuhan syarat Tugas Akhir Strata 1 (S1) di bawah bimbingan Bapak Jozua F. Palandi, S.Kom., M.Kom.
+_Aplikasi dashboard Laravel ini telah mendukung lingkungan Docker untuk mempermudah proses deployment.
 
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Prasyarat: Pastikan Docker dan Docker Compose telah terinstal di sistem Anda.
